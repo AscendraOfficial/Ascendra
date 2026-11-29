@@ -732,6 +732,25 @@ def createSyncAccount():
             "invalid_sync_account",
         )
 
+    # Match the signup form's ASCII character classes and length rules.
+    password_length = len(password.encode("utf-16-le", errors="surrogatepass")) // 2
+    has_number = any("0" <= char <= "9" for char in password)
+    has_uppercase = any("A" <= char <= "Z" for char in password)
+    has_special = any(
+        not ("a" <= char <= "z" or "A" <= char <= "Z" or "0" <= char <= "9")
+        and char not in "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+        for char in password
+    )
+    if password_length > 128 or not (
+        password_length >= 15
+        or (password_length >= 8 and has_number and has_uppercase and has_special)
+    ):
+        return json_error(
+            "Use 15+ characters, or 8+ with an uppercase letter, a number and a special character.",
+            400,
+            "invalid_password_strength",
+        )
+
     if sync_account_by_id(account_id):
         return json_error(
             "This Ascendra account is already registered for profile sync.",
