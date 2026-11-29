@@ -320,6 +320,13 @@ body::before {
   border: 1px solid #ccc;
 }
 
+.ascendra-page[data-route="signup"] #signupPasswordRules {
+  margin: 20px auto 16px;
+  width: 90%;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .ascendra-page[data-route="signup"] input[type="submit"] {
   background-color: #2563eb;
   color: white;
