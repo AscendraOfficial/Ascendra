@@ -23,6 +23,8 @@ default_origins = [
     "https://ascendraofficial.github.io",
     "https://ascendra.ca",
     "https://www.ascendra.ca",
+    "https://learn.ascendra.ca",
+    "https://app.ascendra.ca",
     "https://jedicuber.github.io",
     "http://127.0.0.1:8765",
     "http://localhost:8765",
