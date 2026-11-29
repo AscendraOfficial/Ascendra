@@ -3081,8 +3081,16 @@ const ROUTE_INITIALIZERS = {
         return;
       }
 
-      if (password.length < 8) {
-        alert("Use a password with at least 8 characters.");
+      if (password !== document.getElementById("confirmPassword").value) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      const hasNumber = /[0-9]/.test(password);
+      const hasUppercase = /[A-Z]/.test(password);
+      const hasSpecial = /[^a-zA-Z0-9\s]/.test(password);
+      if (!(password.length >= 15 || (password.length >= 8 && hasNumber && hasUppercase && hasSpecial))) {
+        alert("Use 15+ characters, or 8+ with an uppercase letter, a number and a special character.");
         return;
       }
 
