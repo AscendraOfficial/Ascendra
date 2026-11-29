@@ -2680,7 +2680,7 @@ document.addEventListener("visibilitychange", function handleAccountVisibility()
 
 function getSavedSettings() {
   // Default to enabled so accounts created before this option keep their existing companion experience.
-  const defaults = { accentColor: "purple", lightMode: true, ascendraAIEnabled: true };
+  const defaults = { accentColor: "purple", lightMode: true, ascendraAIEnabled: true, navigationLayout: "navbar" };
   const saved = readUserJson("ascendraSettings", null);
   return saved && typeof saved === "object" && !Array.isArray(saved) ? { ...defaults, ...saved } : defaults;
 }
@@ -2700,6 +2700,10 @@ function applySavedSettings() {
   document.documentElement.style.setProperty("--text", darkModeEnabled ? "#f5f5f5" : "#222");
   document.documentElement.style.setProperty("--muted", darkModeEnabled ? "#cbd5e1" : "#666");
   document.body.classList.toggle("dark-mode", darkModeEnabled);
+  const sidebarEnabled = settings.navigationLayout === "sidebar";
+  document.body.classList.toggle("sidebar-navigation", sidebarEnabled);
+  const navigationLayout = document.getElementById("navigation-layout");
+  if (navigationLayout) navigationLayout.value = sidebarEnabled ? "sidebar" : "navbar";
 
   // Only an explicit opt-out hides the companion; missing legacy values continue to mean enabled.
   const ascendraAIEnabled = settings.ascendraAIEnabled !== false;
@@ -5126,6 +5130,15 @@ const ROUTE_INITIALIZERS = {
     };
   },
   settings: function init_settings() {
+    const navigationLayout = document.getElementById("navigation-layout");
+    function handleNavigationLayoutChange() {
+      const settings = getSavedSettings();
+      settings.navigationLayout = navigationLayout.value === "sidebar" ? "sidebar" : "navbar";
+      setUserItem("ascendraSettings", JSON.stringify(settings));
+      applySavedSettings();
+    }
+    if (navigationLayout) navigationLayout.addEventListener("change", handleNavigationLayoutChange);
+
     const modeToggle = document.getElementById("mode");
     const ascendraAIToggle = document.getElementById("ascendra-ai-enabled");
 
@@ -5180,6 +5193,7 @@ const ROUTE_INITIALIZERS = {
     window.deleteAllData = deleteAllData;
 
     return () => {
+      if (navigationLayout) navigationLayout.removeEventListener("change", handleNavigationLayoutChange);
       if (modeToggle) modeToggle.removeEventListener("change", handleModeChange);
       if (ascendraAIToggle) ascendraAIToggle.removeEventListener("change", handleAscendraAIChange);
       clearWindowRouteFunction("resetSettings", resetSettings);
