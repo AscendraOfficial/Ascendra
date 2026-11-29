@@ -124,11 +124,13 @@
           id="password"
           maxlength="128"
           minlength="8"
-          placeholder="Password (8+ characters)"
+          placeholder="Password" aria-describedby="signupPasswordRules"
           required=""
           type="password"
         />
         <br /><br />
+        <input aria-label="Confirm password" autocomplete="new-password" id="confirmPassword" maxlength="128" required="" type="password" placeholder="Confirm password" />
+        <p id="signupPasswordRules">Use 15+ characters, or 8+ with an uppercase letter, a number and a special character.</p>
         <p>Have an account? <a href="#/login">Sign in</a></p>
         <br />
         <input type="submit" value="Create account" />
