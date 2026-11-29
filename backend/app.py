@@ -914,6 +914,29 @@ def loginSyncAccount():
     }
 
 
+@app.get("/sync/session")
+def verifySyncSession():
+    identity, auth_error = get_sync_identity()
+    if auth_error:
+        return auth_error
+
+    account = sync_account_by_id(identity["account_id"])
+    if not account:
+        return json_error(
+            "Profile sync account could not be verified.",
+            403,
+            "profile_sync_auth_denied",
+        )
+
+    response = app.json.response({
+        "status": "success",
+        "account_id": account["account_id"],
+        "username": account["username"],
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/sync/profile")
 def getSyncProfile():
     account_id = normalize_user_id(request.args.get("account_id"))
