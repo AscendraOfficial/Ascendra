@@ -937,6 +937,41 @@ def verifySyncSession():
     return response
 
 
+@app.route("/sync/learn/setup", methods=["GET", "PUT"])
+def learnSetup():
+    identity, auth_error = get_sync_identity()
+    if auth_error:
+        return auth_error
+
+    account_id = identity["account_id"]
+    if not sync_account_by_id(account_id):
+        return json_error("Account not found.", 403)
+
+    table = "learn_account_preferences"
+    if request.method == "PUT":
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return json_error("Invalid setup.", 400)
+        role = body.get("role")
+        school = body.get("school", "")
+        if role not in ("student", "teacher") or not isinstance(school, str) or len(school) > 120:
+            return json_error("Invalid role or school.", 400)
+        supabase.table(table).upsert({
+            "account_id": account_id,
+            "preferred_role": role,
+            "school": school.strip(),
+        }, on_conflict="account_id").execute()
+
+    result = supabase.table(table).select("preferred_role,school").eq("account_id", account_id).limit(1).execute()
+    row = result.data[0] if result.data else None
+    response = app.json.response({
+        "status": "success",
+        "setup": {"role": row["preferred_role"], "school": row["school"]} if row else None,
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/sync/profile")
 def getSyncProfile():
     account_id = normalize_user_id(request.args.get("account_id"))
